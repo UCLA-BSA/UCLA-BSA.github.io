@@ -246,8 +246,20 @@ document.addEventListener('DOMContentLoaded', function () {
   var activeFilter   = 'upcoming';
   var visibleCount   = PAGE_SIZE;
 
-  /* ── Today's date string (YYYY-MM-DD) ────── */
-  var today = new Date().toISOString().split('T')[0];
+  /* ── Today's date string (YYYY-MM-DD), in Los Angeles time ── */
+  /* Using UTC would roll over at 4 PM PST, moving same-day events to Past early. */
+  var today = (function () {
+    try {
+      var p = {};
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/Los_Angeles',
+        year: 'numeric', month: '2-digit', day: '2-digit'
+      }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+      return p.year + '-' + p.month + '-' + p.day;
+    } catch (e) {
+      return new Date().toISOString().split('T')[0];
+    }
+  })();
 
   /* ── Category → CSS class mapping ───────── */
   var catClass = {
